@@ -431,11 +431,16 @@ final class WiFiManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         defer { connecting = nil; refresh() }
         let ssid = n.ssid
         // Re-scan for this exact network: a saved scan result goes stale (hotspots especially).
-        let fresh: CWNetwork? = await Task.detached {
-            (try? i.scanForNetworks(withSSID: Data(ssid.utf8)))?.max { $0.rssiValue < $1.rssiValue }
+        let directed: (net: CWNetwork?, err: String?) = await Task.detached {
+            do { return (try i.scanForNetworks(withSSID: Data(ssid.utf8)).max { $0.rssiValue < $1.rssiValue }, nil) }
+            catch let e as NSError { return (nil, "\(e.code) \(e.localizedDescription)") }
         }.value
-        guard let target = fresh else {
-            log.error("connect \(ssid, privacy: .public): not visible in scan")
+        // The directed scan is flaky (fails while another scan runs, and often misses multi-AP guest networks
+        // that the broadcast scan just listed). If the list saw it recently, join from that result instead.
+        var fallback: CWNetwork?
+        if directed.net == nil, let t = lastScanned, Date().timeIntervalSince(t) < 90 { fallback = n.raw }
+        guard let target = directed.net ?? fallback else {
+            log.error("connect \(ssid, privacy: .public): not visible in scan (\(directed.err ?? "no results", privacy: .public))")
             if !silent { error = "Can't see “\(ssid)” right now. Is it in range, and is the hotspot or router on?" }
             return
         }

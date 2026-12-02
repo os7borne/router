@@ -4,6 +4,9 @@ All notable changes are documented here. Format based on [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-02
+- Fixed joining a network that is listed but reported as "Can't see …". Router now joins using the network the last scan found when the single-network check comes back empty, and logs the real error.
+
 ## [0.2.4] - 2026-11-26
 - New password field when joining a network: lock icon, a show/hide eye button, a clear button, a focus ring, and a red outline when the last password didn't work. It is focused as soon as it opens.
 
