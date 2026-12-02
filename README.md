@@ -69,4 +69,6 @@ Releases are built on the maintainer's Mac, because signing and update keys live
 3. Commit and push.
 4. `./build.sh release` (Developer ID signed, notarized, stapled; needs `release.local.env`) then `tools/make-appcast.sh`.
 5. `gh release create v<version> dist/Router.zip dist/appcast.xml --title "Router <version>" --notes-file notes/<version>.md`.
+
+Steps 4 and 5, plus tagging and pushing, are automated by `tools/ship.sh` once steps 1–3 are committed.
 The app reads its update feed from `releases/latest/download/appcast.xml`.
