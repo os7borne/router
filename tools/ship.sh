@@ -42,7 +42,7 @@ ZV=$(unzip -p dist/Router.zip Router.app/Contents/Info.plist | plutil -extract C
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 ditto -x -k dist/Router.zip "$T"
 xcrun stapler validate "$T/Router.app" >/dev/null || die "notarization ticket not stapled"
-spctl -a -t exec "$T/Router.app" 2>&1 | grep -q "accepted" || die "Gatekeeper rejected the app"
+spctl -a -t exec "$T/Router.app" >/dev/null 2>&1 || die "Gatekeeper rejected the app"
 
 # --- Sparkle feed ---
 tools/make-appcast.sh
