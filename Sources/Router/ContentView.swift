@@ -407,6 +407,7 @@ struct ContentView: View {
                 }.padding(.horizontal, 10).padding(.bottom, 4)
             }
         }
+        .onChange(of: pwFor) { w.pendingJoin = $0 }
     }
 
     func meta(_ n: Net, _ current: Bool) -> String {

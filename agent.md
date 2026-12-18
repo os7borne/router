@@ -38,7 +38,7 @@ open build/Router.app
 |---|---|
 | `main.swift` | AppKit entry point |
 | `RouterApp.swift` | `AppDelegate`: NSStatusItem, NSPopover (transient, plus global/local mouse monitors to close on outside click), `updateIcon()` (16 pt SF Symbols; template for normal states, tinted for hotspot/weak/login/no-internet), Carbon hotkey, `showSettings()`, `showAnalytics(_:)`. Globals: `hotkeyAction`, `openSettingsAction`, `openAnalyticsAction`. |
-| `WiFiManager.swift` | `@MainActor` singleton `WiFiManager.shared`. Holds all Wi-Fi state, a 4 s `tick()`, scan/connect/forget/power, smart roam, weak-signal hysteresis (<-75 on, >-68 off), notifications, diagnostics, speed test, location access, launch at login. Owns `tracker = PlaceTracker()`. |
+| `WiFiManager.swift` | `@MainActor` singleton `WiFiManager.shared`. Holds all Wi-Fi state, a 4 s `tick()`, scan/connect/forget/power, smart roam (paused while a password prompt is open: `pendingJoin` / `joinPromptOpen`), weak-signal hysteresis (<-75 on, >-68 off), notifications, diagnostics, speed test, location access, launch at login. Owns `tracker = PlaceTracker()`. |
 | `Diagnostics.swift` | Shell helpers (gateway, ping, dns, captive check, latency), `DiagStep`, `Sample`, `AP`, `ChanLoad`, `Status` enum |
 | `Plain.swift` | Plain-language layer: Quality, headline, advice, better-option, stability, speed verdicts, band hints |
 | `Theme.swift` | Gradients, colours, `.card()` modifier, `SignalBars`, `AppMark`, `Pill` button style, chart series palette |

@@ -4,6 +4,10 @@ All notable changes are documented here. Format based on [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-18
+- Router no longer switches networks on its own while a password field is open. Smart roam pauses, so typing a password for a new network won't send you back to the old one.
+- A failed join keeps its error message and password field open, even if macOS falls back to the previous network.
+
 ## [0.2.5] - 2026-12-02
 - Fixed joining a network that is listed but reported as "Can't see …". Router now joins using the network the last scan found when the single-network check comes back empty, and logs the real error.
 

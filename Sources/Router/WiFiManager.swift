@@ -87,6 +87,10 @@ final class WiFiManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var connecting: String?
     @Published var error: String?
     @Published var needsPassword: String?
+    /// SSID whose password field is open in the popover. Set by the view.
+    @Published var pendingJoin: String?
+    /// True while the user is typing a password. Router must not switch networks on its own then.
+    var joinPromptOpen: Bool { menuOpen && (pendingJoin != nil || needsPassword != nil) }
     @Published var locationDenied = false
     @Published var locationAllowed = false
     @Published var status: Status = .disconnected
@@ -232,7 +236,7 @@ final class WiFiManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         if ssid != prevSSID {
             prevSSID = ssid; reach = .unknown; gateway = nil; lastReach = .distantPast; weakFlag = false
             // A failed join of some other network is stale once we're somewhere else.
-            if connecting == nil { error = nil; needsPassword = nil }
+            if connecting == nil && !joinPromptOpen { error = nil; needsPassword = nil }
             if ssid != nil { recheckReach() }
         }
         recompute()
@@ -284,7 +288,7 @@ final class WiFiManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         if powered, !scanning, connecting == nil, Date().timeIntervalSince(lastScan) > (menuOpen ? 15 : 60) {
             Task { await scan() }
         }
-        guard smartRoam, !scanning, connecting == nil, !testing,
+        guard smartRoam, !scanning, connecting == nil, !testing, !joinPromptOpen,
               Date().timeIntervalSince(lastRoam) > 60 else { return }
         if ssid == nil || rssi < -75 { Task { await roam() } }
     }
@@ -360,6 +364,7 @@ final class WiFiManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     }
 
     private func roam() async {
+        guard !joinPromptOpen else { return }
         lastRoam = Date()
         await scan()
         let current = rssi
